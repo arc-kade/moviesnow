@@ -5,10 +5,11 @@ from django.views.generic import ListView,CreateView,UpdateView,DeleteView,Detai
 from .models import Actors
 from django.urls import reverse_lazy
 # Create your views here.
+from django.utils.decorators import method_decorator
+from accounts.decorators import superuser_required
 
 
-
-
+@method_decorator(superuser_required, name="dispatch")
 class AddActor(CreateView):
     model=Actors
     form_class=ActorForm
@@ -20,6 +21,7 @@ class AllActors(ListView):
     template_name="actors-list.html"
     context_object_name="actors"
 
+@method_decorator(superuser_required, name="dispatch")
 class UpdateActor(UpdateView):
     model=Actors
     form_class=ActorForm
@@ -31,6 +33,9 @@ class ActorDetail(DetailView):
     context_object_name="actor"
     template_name="actor-detail.html"
 
+@method_decorator(superuser_required, name="dispatch")
 class DeleteActor(DeleteView):
     model=Actors
+    template_name="actor-confirm-delete.html"
+    context_object_name="actor"
     success_url=reverse_lazy("actors_list")

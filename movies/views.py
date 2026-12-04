@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 from actors.models import Actors
 from django.db.models import Avg,Count
 from accounts.decorators import superuser_required
+from django.core.paginator import Paginator
 # Create your views here.
 
 def home(request):
@@ -46,9 +47,11 @@ def addMovie(request):
         new_movie.save()
         save_cast(new_movie,request.POST)
         return redirect("all-movies")
+
+    categories =Category.objects.all
     return render(request,"add-movies.html", 
-                  {"categories":Category.objects.all(),
-                   "actors":Actors.objects.all(),
+                  {"categories":categories,
+                   "actors": Actors.objects.all(),
                    "existing_cast":[]})
 
 def movie_list(request):
@@ -56,12 +59,17 @@ def movie_list(request):
         avg_rating=Avg("reviews__rating"),
         review_count=Count("reviews"),
     )
+    paginator_obj=Paginator(movies,1)
+    page_number= request.GET.get("page")
+    objs=paginator_obj.get_page(page_number)
+
     actor_id=request.GET.get("actor")
     selected_actor = None
     if actor_id:
         movies = movies.filter(pk__in=Cast.objects.filter(actor_id=actor_id).values("movie_id"))
         selected_actor=Actors.objects.filter(id=actor_id).values("movie_id")
     return render(request,'all-movies.html',{
+        'page_obj':objs,
         'movies':movies, 
         'actors':Actors.objects.all(), 
         'selected_actor':selected_actor,
